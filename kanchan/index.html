@@ -121,6 +121,31 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 @media(max-width:560px){.music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}.player-side iframe{height:352px;min-height:352px}.camera-side{display:flex;flex-direction:column;justify-content:flex-start;padding:7px}.camera-heading{font-size:10px}.camera-note{font-size:9px;line-height:1.35;margin:4px 0}.selfie-preview,.selfie-playback{width:100%;aspect-ratio:4/3}.camera-controls{gap:4px}.camera-btn{padding:7px 7px;font-size:9px}.camera-status{font-size:9px;line-height:1.35}.camera-download{font-size:9px}.music-choices{gap:4px}.music-choice{font-size:9px;padding:6px 8px}}
 
 
+
+/* Smaller compact music + selfie layout */
+.music-dock{width:min(100%,560px);padding:8px;margin-bottom:8px;border-radius:16px}
+.music-label{font-size:9px;margin-bottom:4px}
+.music-choices{gap:4px;margin:5px auto}
+.music-choice{padding:5px 8px;font-size:10px}
+.music-now{font-size:9px;margin:2px 0 5px}
+.music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.player-side{align-items:flex-start}
+.album-card{max-width:250px;padding:8px;border-radius:14px}
+.album-art{width:min(100%,155px);margin-bottom:6px;border-radius:10px}
+.album-title{font-size:12px}
+.album-artist{font-size:9px;margin-bottom:6px}
+.album-control{min-width:76px;padding:7px 12px;font-size:11px}
+.spotify-embed,.spotify-embed iframe{height:72px}
+.spotify-embed{margin-top:6px}
+.camera-side{padding:8px;border-radius:12px}
+.camera-heading{font-size:10px}
+.camera-note{font-size:9px;line-height:1.35;margin:4px 0 6px}
+.selfie-preview,.selfie-playback{width:100%;max-height:125px;aspect-ratio:4/3;object-fit:cover}
+.camera-controls{gap:4px;margin-top:6px}
+.camera-btn{padding:6px 7px;font-size:9px}
+.camera-status{font-size:9px;line-height:1.35;margin-top:5px}
+.camera-download{font-size:9px;margin-top:5px}
+@media(max-width:560px){.music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.album-card{max-width:none;padding:6px}.album-art{width:min(100%,125px)}.camera-side{padding:6px}.selfie-preview,.selfie-playback{max-height:105px}.camera-note{font-size:8px}.camera-btn{padding:5px 5px;font-size:8px}.camera-heading{font-size:9px}.music-choice{font-size:9px;padding:5px 6px}}
 </style>
 </head>
 <body>
