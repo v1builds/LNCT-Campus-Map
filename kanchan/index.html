@@ -82,6 +82,18 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 .music-label{text-align:center;color:#80577f;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 5px}
 .music-dock iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
 
+
+/* Optional reaction recording — consent first, local-only */
+.record-invite{margin:28px auto 8px;text-align:center;padding:18px 12px;border:1px solid #e8c8df;border-radius:18px;background:#fff9f5}
+.record-invite p,.record-panel p{font:13px/1.6 system-ui,sans-serif;color:#806584}
+.record-panel{margin:18px auto 8px;padding:18px 12px;border:1px solid #e8c8df;border-radius:18px;background:#fff9f5;text-align:center}
+.record-panel video{display:block;width:100%;max-width:420px;margin:12px auto;border-radius:14px;background:#241b35}
+.record-status{font:12px system-ui,sans-serif;color:#80577f;margin:10px}
+.record-dot{display:inline-block;width:9px;height:9px;background:#d34b69;border-radius:50%;margin-right:7px;animation:recordPulse 1s infinite}
+@keyframes recordPulse{50%{opacity:.3}}
+.record-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.record-dot{animation:none}}
+
 </style>
 </head>
 <body>
@@ -307,6 +319,32 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 <p><strong>And one thing you should never have to wonder about: you are so, so loved. We all love you a lot, Kanchan Di. We admire you, we celebrate you, and we're always cheering for you.</strong> ❤️</p>
 <p class="signature">Keep blooming, keep being you. 🌷</p>
 <div class="sprinkle" style="margin-top:24px">♡ ✧ ♡</div>
+
+<div class="record-invite" id="recordInvite">
+  <div class="flower">🎞️</div>
+  <h1 style="font-size:25px">One last little memory?</h1>
+  <p>Would you like to record your reaction to this surprise? It's completely your choice.</p>
+  <div class="buttons">
+    <button class="btn yes" id="showRecordConsent" type="button">Yes, I'd like to</button>
+    <button class="btn no" id="skipRecording" type="button">No, thank you</button>
+  </div>
+</div>
+<div class="record-panel hidden" id="recordConsent">
+  <h1 style="font-size:24px">May we capture this moment? 💗</h1>
+  <p>If you choose yes, this page will ask for camera and microphone permission. Recording starts only after you allow access and press Start. The video stays on this device; it is not uploaded or shared by this page. You can stop or discard it anytime.</p>
+  <div class="buttons">
+    <button class="btn yes" id="startRecording" type="button">I agree — start recording</button>
+    <button class="btn no" id="cancelConsent" type="button">No, go back</button>
+  </div>
+  <div class="record-status" id="recordStatus" aria-live="polite"></div>
+  <video id="reactionPreview" class="hidden" controls playsinline></video>
+  <div class="record-actions hidden" id="recordActions">
+    <button class="btn yes" id="stopRecording" type="button">Stop recording</button>
+    <a class="btn yes hidden" id="saveRecording" download="kanchan-reaction.webm" style="text-decoration:none">Save my video</a>
+    <button class="btn no hidden" id="discardRecording" type="button">Discard video</button>
+  </div>
+</div>
+
 </section>
 </main>
 <div class="footer">made with lots of love, just for Kanchan 💌</div>
@@ -340,6 +378,43 @@ $("goback").addEventListener("click",()=>show("welcome"));
 function unlock(){if($("answer").value.trim().toLowerCase()===chosen.a){show("letter");window.scrollTo({top:0,behavior:"smooth"});}else{$("error").textContent="Not quite! Give it another try. 💗";$("answer").select();}}
 $("submit").addEventListener("click",unlock);
 $("answer").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+
+const invite=$("recordInvite"), consent=$("recordConsent"), preview=$("reactionPreview");
+let reactionStream=null,reactionRecorder=null,reactionChunks=[],reactionUrl=null;
+$("showRecordConsent").addEventListener("click",()=>{invite.classList.add("hidden");consent.classList.remove("hidden");$("recordStatus").textContent="No recording has started.";});
+$("skipRecording").addEventListener("click",()=>{invite.innerHTML='<p>Of course! Enjoy your little surprise. 💗</p>';});
+$("cancelConsent").addEventListener("click",()=>{consent.classList.add("hidden");invite.classList.remove("hidden");});
+$("startRecording").addEventListener("click",async()=>{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("recordStatus").textContent="Sorry, recording isn't supported by this browser. You can still enjoy the letter.";return;}
+  $("startRecording").disabled=true;
+  try{
+    reactionStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    const options=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?{mimeType:"video/webm;codecs=vp9,opus"}:{mimeType:"video/webm"};
+    reactionRecorder=new MediaRecorder(reactionStream,options);reactionChunks=[];
+    reactionRecorder.ondataavailable=e=>{if(e.data&&e.data.size)reactionChunks.push(e.data);};
+    reactionRecorder.onstop=()=>{
+      reactionStream?.getTracks().forEach(t=>t.stop());reactionStream=null;
+      const blob=new Blob(reactionChunks,{type:reactionRecorder.mimeType||"video/webm"});
+      if(reactionUrl)URL.revokeObjectURL(reactionUrl);
+      reactionUrl=URL.createObjectURL(blob);preview.src=reactionUrl;preview.classList.remove("hidden");
+      $("saveRecording").href=reactionUrl;$("saveRecording").classList.remove("hidden");
+      $("discardRecording").classList.remove("hidden");$("stopRecording").classList.add("hidden");
+      $("recordStatus").textContent="Recording stopped. Preview it, then save or discard it. Nothing was uploaded.";
+    };
+    preview.srcObject=reactionStream;preview.classList.remove("hidden");await preview.play().catch(()=>{});
+    reactionRecorder.start();$("recordStatus").innerHTML='<span class="record-dot"></span>Recording… camera and microphone are active.';
+    $("recordActions").classList.remove("hidden");$("stopRecording").classList.remove("hidden");
+  }catch(err){
+    $("recordStatus").textContent=err.name==="NotAllowedError"?"Camera/microphone permission wasn't granted. Nothing was recorded.": "Couldn't start recording on this device. Nothing was recorded.";
+    reactionStream?.getTracks().forEach(t=>t.stop());reactionStream=null;
+  }finally{$("startRecording").disabled=false;}
+});
+$("stopRecording").addEventListener("click",()=>{if(reactionRecorder&&reactionRecorder.state!=="inactive")reactionRecorder.stop();});
+$("discardRecording").addEventListener("click",()=>{
+  if(reactionUrl)URL.revokeObjectURL(reactionUrl);reactionUrl=null;preview.pause();preview.removeAttribute("src");preview.srcObject=null;preview.classList.add("hidden");
+  $("saveRecording").classList.add("hidden");$("discardRecording").classList.add("hidden");$("recordStatus").textContent="Video discarded from this page.";
+});
+
 </script>
 </body>
 </html>
