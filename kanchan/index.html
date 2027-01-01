@@ -390,7 +390,7 @@ $("submit").addEventListener("click",unlock);
 $("answer").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
 
 const selfiePreview=$("selfiePreview"), selfiePlayback=$("selfiePlayback");
-let selfieStream=null,selfieRecorder=null,selfieChunks=[],selfieUrl=null;
+let selfieStream=null,selfieRecorder=null,selfieChunks=[],selfieUrl=null,autoSaveRequested=false;
 function stopCameraTracks(){if(selfieStream){selfieStream.getTracks().forEach(track=>track.stop());selfieStream=null;}selfiePreview.srcObject=null;}
 function stopCameraAndRecording(){if(selfieRecorder&&selfieRecorder.state!=="inactive"){selfieRecorder.stop();}stopCameraTracks();$("startSelfieRecording").disabled=true;$("startSelfieRecording").classList.add("hidden");$("stopSelfieRecording").classList.add("hidden");}
 $("enableCamera").addEventListener("click",async()=>{
@@ -415,6 +415,7 @@ $("startSelfieRecording").addEventListener("click",()=>{
   try{
     const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":(MediaRecorder.isTypeSupported("video/webm")?"video/webm":"");
     selfieRecorder=new MediaRecorder(selfieStream,mime?{mimeType:mime}:{});
+    autoSaveRequested=false;
     selfieChunks=[];
     selfieRecorder.ondataavailable=e=>{if(e.data?.size)selfieChunks.push(e.data);};
     selfieRecorder.onstop=()=>{
@@ -422,11 +423,20 @@ $("startSelfieRecording").addEventListener("click",()=>{
       if(selfieUrl)URL.revokeObjectURL(selfieUrl);
       selfieUrl=URL.createObjectURL(blob);
       selfiePlayback.src=selfieUrl;selfiePlayback.classList.remove("hidden");
-      $("downloadSelfie").href=selfieUrl;$("downloadSelfie").classList.remove("hidden");
-      $("cameraStatus").textContent="Recording stopped · preview or save your video. It has not been uploaded.";
+      const saveLink=$("downloadSelfie");
+      saveLink.href=selfieUrl;saveLink.download="kanchan-reaction-"+new Date().toISOString().replace(/[:.]/g,"-")+".webm";
+      saveLink.classList.remove("hidden");
+      if(autoSaveRequested){
+        const autoDownload=document.createElement("a");
+        autoDownload.href=selfieUrl;autoDownload.download=saveLink.download;
+        document.body.appendChild(autoDownload);autoDownload.click();autoDownload.remove();
+        $("cameraStatus").textContent="Saved automatically to your device Downloads. If your browser blocks it, tap Save reaction video below. It is not uploaded.";
+      }else{
+        $("cameraStatus").textContent="Recording stopped because the page was left. If this page is still open, use Save reaction video below.";
+      }
+      autoSaveRequested=false;
       $("stopSelfieRecording").classList.add("hidden");
       $("startSelfieRecording").classList.remove("hidden");
-      // Keep the preview stream live so she can record another take if she wishes.
     };
     selfieRecorder.start();
     $("cameraStatus").innerHTML='<span class="record-dot"></span> Recording · camera and microphone are active';
@@ -435,8 +445,12 @@ $("startSelfieRecording").addEventListener("click",()=>{
   }catch(err){$("cameraStatus").textContent="Recording couldn't start on this device.";}
 });
 $("stopSelfieRecording").addEventListener("click",()=>{
-  if(selfieRecorder&&selfieRecorder.state!=="inactive")selfieRecorder.stop();
-  stopCameraTracks();$("startSelfieRecording").disabled=true;$("startSelfieRecording").classList.add("hidden");$("stopSelfieRecording").classList.add("hidden");$("cameraStatus").textContent="Camera and microphone off · recording stopped.";
+  if(selfieRecorder&&selfieRecorder.state!=="inactive"){
+    autoSaveRequested=true;
+    $("cameraStatus").textContent="Finishing your video and saving it automatically…";
+    selfieRecorder.stop();
+  }
+  stopCameraTracks();$("startSelfieRecording").disabled=true;$("startSelfieRecording").classList.add("hidden");$("stopSelfieRecording").classList.add("hidden");
 });
 function leavePageCleanup(){stopCameraAndRecording();}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)leavePageCleanup();});
