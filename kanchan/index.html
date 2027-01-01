@@ -207,6 +207,11 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 #musicDock .camera-download{font-size:7px!important;margin-top:2px!important}
 @media(max-width:560px){#musicDock{width:min(100%,280px)!important;max-width:280px!important}#musicDock .music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:3px!important}}
 
+
+/* Keep Spotify's playback engine hidden; show only our single custom player */
+#musicDock .spotify-embed{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;min-height:1px!important;max-height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+#musicDock .spotify-embed iframe{width:1px!important;height:1px!important;min-height:1px!important;max-height:1px!important}
+
 </style>
 </head>
 <body>
