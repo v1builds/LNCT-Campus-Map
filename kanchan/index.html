@@ -146,6 +146,40 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 .camera-status{font-size:9px;line-height:1.35;margin-top:5px}
 .camera-download{font-size:9px;margin-top:5px}
 @media(max-width:560px){.music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.album-card{max-width:none;padding:6px}.album-art{width:min(100%,125px)}.camera-side{padding:6px}.selfie-preview,.selfie-playback{max-height:105px}.camera-note{font-size:8px}.camera-btn{padding:5px 5px;font-size:8px}.camera-heading{font-size:9px}.music-choice{font-size:9px;padding:5px 6px}}
+
+/* Truly small, fixed compact player and camera */
+.music-dock{width:min(100%,440px)!important;padding:6px!important;margin:0 auto 7px!important}
+.music-label{font-size:8px!important;margin:0 0 3px!important}
+.music-choices{gap:3px!important;margin:4px auto!important}
+.music-choice{font-size:9px!important;padding:4px 6px!important}
+.music-now{font-size:8px!important;margin:2px 0 4px!important}
+.music-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important;align-items:start!important}
+.player-side{min-width:0!important}
+.album-card{width:100%!important;max-width:175px!important;padding:5px!important;border-radius:11px!important}
+.album-art{width:min(100%,100px)!important;aspect-ratio:1/1!important;margin:0 auto 4px!important;border-radius:8px!important}
+.album-title{font-size:10px!important;margin:2px 0 0!important}
+.album-artist{font-size:8px!important;margin:0 0 4px!important}
+.album-control{min-width:60px!important;padding:5px 9px!important;font-size:9px!important}
+.spotify-embed{height:54px!important;margin-top:4px!important}
+.spotify-embed iframe{height:54px!important}
+.camera-side{min-width:0!important;padding:5px!important;border-radius:10px!important}
+.camera-heading{font-size:9px!important;line-height:1.2!important}
+.camera-note{font-size:8px!important;line-height:1.2!important;margin:3px 0 4px!important}
+.selfie-preview,.selfie-playback{width:100%!important;max-height:82px!important;aspect-ratio:4/3!important;border-radius:7px!important}
+.camera-controls{gap:3px!important;margin-top:4px!important}
+.camera-btn{padding:5px 5px!important;font-size:8px!important}
+.camera-status{font-size:8px!important;line-height:1.2!important;margin-top:4px!important}
+.camera-download{font-size:8px!important;margin-top:3px!important}
+@media(max-width:560px){
+ .music-dock{width:min(100%,360px)!important}
+ .music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:5px!important}
+ .album-card{max-width:none!important}
+ .album-art{width:min(100%,88px)!important}
+ .selfie-preview,.selfie-playback{max-height:72px!important}
+ .camera-side{padding:4px!important}
+ .camera-note{font-size:7px!important}
+ .camera-btn{font-size:7px!important;padding:4px!important}
+}
 </style>
 </head>
 <body>
