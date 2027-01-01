@@ -295,6 +295,27 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
   #musicDock .selfie-preview{width:68px!important;height:68px!important}
 }
 
+
+/* Restore the original square-cover custom player; keep Spotify's controller hidden */
+#musicDock{width:min(100% - 16px,360px)!important;max-width:360px!important}
+#musicDock .music-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;gap:7px!important}
+#musicDock .album-card{padding:8px!important}
+#musicDock .album-art{
+  display:block!important;width:112px!important;height:112px!important;
+  aspect-ratio:1/1!important;object-fit:cover!important;
+  margin:0 auto 7px!important;border-radius:10px!important;
+}
+#musicDock .album-title{font-size:12px!important;margin:3px 0 2px!important}
+#musicDock .album-artist{font-size:9px!important;margin:0 0 7px!important}
+#musicDock .album-controls{display:flex!important;justify-content:center!important}
+#musicDock .album-control{min-width:76px!important;padding:7px 12px!important;font-size:10px!important}
+#musicDock .camera-side{padding:6px!important}
+#musicDock .selfie-preview{width:68px!important;height:68px!important}
+@media(max-width:560px){
+ #musicDock .music-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;gap:6px!important}
+ #musicDock .album-art{width:96px!important;height:96px!important}
+}
+
 </style>
 </head>
 <body>
