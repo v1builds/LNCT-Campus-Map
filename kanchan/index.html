@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff7f3">
+<title>Kanchan's Little World 💗</title>
+<style>
+:root{--ink:#594b5a;--muted:#907f8e;--rose:#d98ca3;--pink:#f8e2e8;--cream:#fffaf4;--lav:#eee8f8;--sage:#e9f1e7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 12%,#f8e8ef 0,transparent 28%),radial-gradient(circle at 88% 80%,#e9f1e7 0,transparent 30%),#fffaf6;color:var(--ink);font:16px/1.65 Georgia,serif;display:grid;place-items:center;padding:24px 14px}
+.wrap{width:min(100%,680px)}.top{text-align:center;margin-bottom:18px;color:var(--muted);font:11px/1.4 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}.card{background:#fffdfb;border:1px solid #f0e3e5;border-radius:26px;padding:clamp(24px,6vw,48px);box-shadow:0 18px 55px #8b637019;position:relative;overflow:hidden}.card:before{content:"";position:absolute;inset:10px;border:1px solid #f4e8e9;border-radius:19px;pointer-events:none}.content{position:relative;z-index:1;text-align:center}.flower{font-size:34px;margin-bottom:10px}.eyebrow{font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#b17d91}h1{font-size:clamp(30px,7vw,43px);line-height:1.12;font-weight:normal;margin:8px 0 14px;color:#725668}.sub{color:var(--muted);max-width:38ch;margin:0 auto 24px;font-size:16px}.buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.btn{border:0;border-radius:999px;padding:13px 25px;font:700 13px system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;transition:transform .15s,box-shadow .15s}.btn:active{transform:scale(.97)}.yes{background:#d98ca3;color:white;box-shadow:0 6px 16px #d98ca344}.no,.back{background:#f6edf0;color:#8d6878}.question{font-size:22px;line-height:1.35;color:#76596b;margin:12px auto 18px;max-width:30ch}.answer{display:block;width:min(100%,360px);margin:0 auto 12px;border:1px solid #eadce2;border-radius:13px;padding:14px 16px;background:#fffafc;color:var(--ink);font:16px system-ui,sans-serif;outline:none}.answer:focus{border-color:#d98ca3;box-shadow:0 0 0 3px #f8e2e8}.error{color:#a86c7e;font:13px system-ui,sans-serif;min-height:22px}.letter{text-align:left}.letter h1{text-align:center;font-size:clamp(28px,6vw,38px);margin-bottom:25px}.letter p{margin:0 0 17px}.letter .center{text-align:center}.letter .signature{text-align:center;color:#a66f83;font-size:20px;margin-top:26px}.sprinkle{text-align:center;font-size:21px;letter-spacing:.5em;margin:0 0 18px}.hidden{display:none!important}.footer{text-align:center;margin-top:17px;color:#a18f9a;font:11px system-ui,sans-serif}
+@media(max-width:430px){body{padding:14px 10px}.card{padding:27px 22px;border-radius:22px}.card:before{inset:7px}.question{font-size:20px}.letter p{font-size:15px;line-height:1.7}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">a tiny corner of the internet, made with love</div>
+<main class="card">
+<section class="content" id="welcome">
+<div class="flower">🌷</div><div class="eyebrow">a little surprise awaits</div>
+<h1>Are you Kanchan?</h1>
+<p class="sub">Before we open this little world, we have just one question… 💗</p>
+<div class="buttons"><button class="btn yes" id="yes">Yes, that's me</button><button class="btn no" id="no">Nope</button></div>
+</section>
+<section class="content hidden" id="nope">
+<div class="flower">🙈</div><h1>No peeking!</h1><p class="sub">This little surprise is only for Kanchan Di 💗</p><button class="btn back" id="goback">Go back</button>
+</section>
+<section class="content hidden" id="quiz">
+<div class="flower">🔐</div><div class="eyebrow">just a tiny check</div><h1>One little question…</h1>
+<p class="question" id="question"></p><input class="answer" id="answer" type="text" autocomplete="off" placeholder="Your answer…"><div class="error" id="error" aria-live="polite"></div><button class="btn yes" id="submit">Unlock my surprise</button>
+</section>
+<section class="letter hidden" id="letter">
+<div class="sprinkle">✿ ✧ 🌷 ✧ ✿</div><div class="eyebrow center">a little reminder for you</div>
+<h1>A Little Reminder for Kanchan 💗</h1>
+<p>Hey, Kanchan!</p>
+<p>Just in case you ever forget, you're doing pretty amazing at being you.</p>
+<p>You're someone who carries herself with confidence, has a kind heart, and knows how to make life a little more interesting. You have your own way of looking at the world, your own choices, your own dreams — and that's something worth celebrating.</p>
+<p>You're the person who can randomly plan an adventure, turn an ordinary day into a story, and somehow find the most unexpected things interesting. A car-print saree? A chappal-shaped phone cover? That's just your kind of creativity. 😂</p>
+<p>And then there's photography. 📸</p>
+<p>The way you chose to follow something you genuinely love, explore it, build your skills and create your own path is something special. Your journey is a reminder that life doesn't have to follow one fixed route. Sometimes the most beautiful things happen when you give yourself the chance to explore.</p>
+<p>And there's something about the way your life unfolds. A plan might begin randomly, a new chapter might start with a hundred questions, and things might look a little all-over-the-place in the beginning. But somehow, as you keep going, the pieces find their places. The unexpected turns become stories, the little adventures become memories, and everything starts making sense in its own time.</p>
+<p>So here's a little reminder: <strong>keep trusting the flow, just like you always do.</strong></p>
+<p>You have this movie-holic kind of life where even the most unexpected beginnings somehow turn into stories worth listening to. And honestly, hearing about your adventures, your experiences, your plans and all the little things happening in your world is always so lovely. There's always something new, something unexpected, something very <em>Kanchan</em> about it all. 😂</p>
+<p>Keep exploring. Keep travelling. Keep creating. Keep clicking pictures, making spontaneous plans and discovering new things. Keep being confident in your choices and kind in your ways.</p>
+<p>And whenever you look back, I hope you see how beautifully things have come together — sometimes in ways you could never have planned.</p>
+<p>May life keep surprising you with beautiful opportunities, lovely people, exciting adventures and moments that make you say, "Well, that turned out better than I expected!"</p>
+<p><strong>And one thing you should never have to wonder about: you are so, so loved. We all love you a lot, Kanchan Di. We admire you, we celebrate you, and we're always cheering for you.</strong> ❤️</p>
+<p class="signature">Keep blooming, keep being you. 🌷</p>
+<div class="sprinkle" style="margin-top:24px">♡ ✧ ♡</div>
+</section>
+</main>
+<div class="footer">made with lots of love, just for Kanchan 💌</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const sections=["welcome","nope","quiz","letter"];
+function show(id){sections.forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+const questions=[
+{q:"Which Instagram story have you been watching on loop recently?",a:"khala"},
+{q:"Where was your last adventure of 2026?",a:"sehore"},
+{q:"Who's your favourite person?",a:"vanshika"}
+];
+let chosen;
+$("yes").addEventListener("click",()=>{chosen=questions[Math.floor(Math.random()*questions.length)];$("question").textContent=chosen.q;$("answer").value="";$("error").textContent="";show("quiz");$("answer").focus();});
+$("no").addEventListener("click",()=>show("nope"));
+$("goback").addEventListener("click",()=>show("welcome"));
+function unlock(){if($("answer").value.trim().toLowerCase()===chosen.a){show("letter");window.scrollTo({top:0,behavior:"smooth"});}else{$("error").textContent="Not quite! Give it another try. 💗";$("answer").select();}}
+$("submit").addEventListener("click",unlock);
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+</script>
+</body>
+</html>
