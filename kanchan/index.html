@@ -70,6 +70,13 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 @media(max-width:430px){body{padding:14px 10px}.card{padding:27px 22px;border-radius:22px}.card:before{inset:7px}.question{font-size:20px}.letter p{font-size:15px;line-height:1.7}}
 
 /* Compact soundtrack dock: stays available while Kanchan scrolls */
+
+.music-choices{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px auto}
+.music-choice{border:1px solid #e9c9db;border-radius:999px;background:#fffaf6;color:#77577e;padding:7px 11px;font:600 11px system-ui,sans-serif;cursor:pointer}
+.music-choice.selected{background:linear-gradient(120deg,#d66eaa,#9b70bd);border-color:transparent;color:white;box-shadow:0 3px 10px #8f4e9c33}
+.music-now{text-align:center;color:#8a6c8d;font:10px/1.5 system-ui,sans-serif;margin:3px 0 7px}
+.music-dock iframe{height:80px}
+
 .music-dock{display:none;position:sticky;top:8px;z-index:30;width:min(100%,420px);margin:0 auto 12px;padding:8px 10px 10px;border:1px solid #f2d2df;border-radius:18px;background:linear-gradient(120deg,#fff4ebee,#f9e9ffee);box-shadow:0 8px 24px #1c123d55;backdrop-filter:blur(12px)}
 .music-dock.visible{display:block}
 .music-label{text-align:center;color:#80577f;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 5px}
@@ -80,9 +87,16 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 <body>
 <div class="wrap">
 <div class="top">a tiny corner of the internet, made with love</div>
-<div class="music-dock" id="musicDock" aria-label="Long Live soundtrack">
-  <div class="music-label">A little soundtrack for you · Taylor Swift</div>
-  <iframe title="Long Live by Taylor Swift on Spotify" src="https://open.spotify.com/embed/track/6XDBA3QWX51lDJ0oZbaJJN?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+<div class="music-dock" id="musicDock" aria-label="Choose a Taylor Swift soundtrack">
+  <div class="music-label">Choose your fairytale soundtrack ✨ · Taylor Swift</div>
+  <div class="music-choices" role="group" aria-label="Choose a song">
+    <button class="music-choice selected" type="button" data-track="6XDBA3QWX51lDJ0oZbaJJN" data-title="Long Live">👑 Long Live</button>
+    <button class="music-choice" type="button" data-track="04S1pkp1VaIqjg8zZqknR5" data-title="Enchanted">🧚 Enchanted</button>
+    <button class="music-choice" type="button" data-track="1fzAuUVbzlhZ1lJAx9PtY6" data-title="Daylight">☀️ Daylight</button>
+    <button class="music-choice" type="button" data-track="6Eu31gddWw0gOGO506pJYA" data-title="Fearless">🌷 Fearless</button>
+  </div>
+  <div class="music-now" id="musicNow">Selected: Long Live · Tap play below when you're ready</div>
+  <iframe id="musicPlayer" title="Long Live by Taylor Swift on Spotify" src="https://open.spotify.com/embed/track/6XDBA3QWX51lDJ0oZbaJJN?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
 </div>
 <main class="card">
 <section class="content welcome-panel" id="welcome">
@@ -308,6 +322,19 @@ const questions=[
 ];
 let chosen;
 $("yes").addEventListener("click",()=>{$("musicDock").classList.add("visible");chosen=questions[Math.floor(Math.random()*questions.length)];$("question").textContent=chosen.q;$("answer").value="";$("error").textContent="";show("quiz");$("answer").focus();});
+
+document.querySelectorAll(".music-choice").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const track=button.dataset.track;
+    const title=button.dataset.title;
+    const player=$("musicPlayer");
+    player.src="https://open.spotify.com/embed/track/"+track+"?utm_source=generator";
+    player.title=title+" by Taylor Swift on Spotify";
+    $("musicNow").textContent="Selected: "+title+" · Tap play below when you're ready";
+    document.querySelectorAll(".music-choice").forEach(item=>item.classList.toggle("selected",item===button));
+  });
+});
+
 $("no").addEventListener("click",()=>show("nope"));
 $("goback").addEventListener("click",()=>show("welcome"));
 function unlock(){if($("answer").value.trim().toLowerCase()===chosen.a){show("letter");window.scrollTo({top:0,behavior:"smooth"});}else{$("error").textContent="Not quite! Give it another try. 💗";$("answer").select();}}
