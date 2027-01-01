@@ -75,12 +75,21 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 .music-choice{border:1px solid #e9c9db;border-radius:999px;background:#fffaf6;color:#77577e;padding:7px 11px;font:600 11px system-ui,sans-serif;cursor:pointer}
 .music-choice.selected{background:linear-gradient(120deg,#d66eaa,#9b70bd);border-color:transparent;color:white;box-shadow:0 3px 10px #8f4e9c33}
 .music-now{text-align:center;color:#8a6c8d;font:10px/1.5 system-ui,sans-serif;margin:3px 0 7px}
-.music-dock iframe{height:80px}
-
-.music-dock{display:none;position:sticky;top:8px;z-index:30;width:min(100%,420px);margin:0 auto 12px;padding:8px 10px 10px;border:1px solid #f2d2df;border-radius:18px;background:linear-gradient(120deg,#fff4ebee,#f9e9ffee);box-shadow:0 8px 24px #1c123d55;backdrop-filter:blur(12px)}
+.music-dock{display:none;position:sticky;top:8px;z-index:30;width:min(100%,680px);margin:0 auto 12px;padding:12px;border:1px solid #f2d2df;border-radius:20px;background:linear-gradient(120deg,#fff4ebee,#f9e9ffee);box-shadow:0 8px 24px #1c123d55;backdrop-filter:blur(12px)}
 .music-dock.visible{display:block}
-.music-label{text-align:center;color:#80577f;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 5px}
-.music-dock iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
+.music-label{text-align:center;color:#80577f;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 7px}
+.music-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:stretch}
+.player-side{min-width:0;display:flex;align-items:center;justify-content:center}
+.album-card{width:100%;max-width:360px;padding:12px;border:1px solid #ead1e8;border-radius:18px;background:linear-gradient(145deg,#fff9f2,#f6eaff);box-shadow:0 8px 22px #57345f20;text-align:center}
+.album-art{display:block;width:min(100%,260px);aspect-ratio:1/1;object-fit:cover;margin:0 auto 9px;border-radius:13px;background:linear-gradient(135deg,#eac9e8,#fff0d8);box-shadow:0 5px 16px #57345f30}
+.album-title{font:700 14px/1.4 Georgia,serif;color:#704879;margin:4px 0 2px}
+.album-artist{font:10px system-ui,sans-serif;color:#977c9b;margin:0 0 9px}
+.album-controls{display:flex;justify-content:center;gap:9px}
+.album-control{border:0;border-radius:999px;min-width:92px;padding:9px 17px;background:linear-gradient(120deg,#d66eaa,#9b70bd);color:white;font:700 12px system-ui,sans-serif;box-shadow:0 4px 12px #8f4e9c33;cursor:pointer}
+.album-control:disabled{opacity:.5;cursor:wait}
+.spotify-embed{width:100%;height:80px;overflow:hidden;border-radius:12px;margin-top:8px}
+.spotify-embed iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
+@media(max-width:560px){.music-layout{grid-template-columns:minmax(0,1fr);gap:10px}.album-card{max-width:100%}.album-art{width:min(100%,220px)}.camera-side{padding:9px}}
 
 
 /* Optional reaction recording — consent first, local-only */
@@ -128,7 +137,13 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
   <div class="music-now" id="musicNow">Selected: Long Live · Tap play below when you're ready</div>
   <div class="music-layout">
     <div class="player-side">
-      <iframe id="musicPlayer" title="Long Live by Taylor Swift on Spotify" src="https://open.spotify.com/embed/track/6XDBA3QWX51lDJ0oZbaJJN?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      <div class="album-card">
+        <img class="album-art" id="albumArt" src="https://placehold.co/600x600/e9d8ee/76547e?text=Long+Live" alt="Long Live album artwork">
+        <div class="album-title" id="albumTitle">Long Live</div>
+        <div class="album-artist">Taylor Swift</div>
+        <div class="album-controls"><button class="album-control" id="playPauseMusic" type="button" disabled>▶ Play</button></div>
+        <div class="spotify-embed" id="musicPlayer" aria-label="Spotify music player"></div>
+      </div>
     </div>
     <section class="camera-side" aria-label="Optional selfie reaction recorder">
       <div class="camera-heading">A little reaction keepsake 📸</div>
@@ -371,17 +386,36 @@ $("yes").addEventListener("click",()=>{$("musicDock").classList.add("visible");$
 $("declineCamera").addEventListener("click",()=>{stopCameraTracks();show("welcome");});
 $("allowAndContinue").addEventListener("click",async()=>{const button=$("allowAndContinue");button.disabled=true;$("permissionError").textContent="";if(!navigator.mediaDevices?.getUserMedia){$("permissionError").textContent="Camera permission is not supported in this browser. Please open this page in a browser that supports camera access.";button.disabled=false;return;}try{selfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:true});selfiePreview.srcObject=selfieStream;await selfiePreview.play().catch(()=>{});$("enableCamera").classList.add("hidden");$("cameraStatus").textContent="Camera and microphone ready · recording has not started.";$("startSelfieRecording").classList.remove("hidden");$("startSelfieRecording").disabled=false;chosen=questions[Math.floor(Math.random()*questions.length)];$("question").textContent=chosen.q;$("answer").value="";$("error").textContent="";show("quiz");$("answer").focus();}catch(err){$("permissionError").textContent=err.name==="NotAllowedError"?"Permission was not granted, so the question stays locked. You can try again if you change your mind.":"Could not access the camera and microphone. Please check browser permissions and try again.";button.disabled=false;}});
 
+let spotifyController=null,spotifyReady=false,musicPaused=true;
+function setMusicButton(paused){musicPaused=paused;$("playPauseMusic").textContent=paused?"▶ Play":"Ⅱ Pause";}
+async function updateAlbumArt(track,title){
+  $("albumTitle").textContent=title;$("albumArt").alt=title+" album artwork";
+  try{
+    const response=await fetch("https://open.spotify.com/oembed?url="+encodeURIComponent("https://open.spotify.com/track/"+track));
+    if(!response.ok)throw new Error("Artwork unavailable");
+    const data=await response.json();
+    if(data.thumbnail_url)$("albumArt").src=data.thumbnail_url;
+  }catch(error){$("albumArt").src="https://placehold.co/600x600/e9d8ee/76547e?text="+encodeURIComponent(title);}
+}
+window.onSpotifyIframeApiReady=IFrameAPI=>{
+  IFrameAPI.createController($("musicPlayer"),{width:"100%",height:80,uri:"spotify:track:6XDBA3QWX51lDJ0oZbaJJN"},controller=>{
+    spotifyController=controller;spotifyReady=true;$("playPauseMusic").disabled=false;
+    controller.addListener("playback_update",event=>setMusicButton(event.data.isPaused));
+    controller.addListener("playback_started",()=>setMusicButton(false));
+  });
+};
+const spotifyApiScript=document.createElement("script");spotifyApiScript.src="https://open.spotify.com/embed/iframe-api/v1";spotifyApiScript.async=true;document.body.appendChild(spotifyApiScript);
+$("playPauseMusic").addEventListener("click",()=>{if(!spotifyController||!spotifyReady)return;if(musicPaused)spotifyController.play();else spotifyController.pause();});
 document.querySelectorAll(".music-choice").forEach(button=>{
   button.addEventListener("click",()=>{
-    const track=button.dataset.track;
-    const title=button.dataset.title;
-    const player=$("musicPlayer");
-    player.src="https://open.spotify.com/embed/track/"+track+"?utm_source=generator";
-    player.title=title+" by Taylor Swift on Spotify";
-    $("musicNow").textContent="Selected: "+title+" · Tap play below when you're ready";
+    const track=button.dataset.track,title=button.dataset.title;
+    if(spotifyController)spotifyController.loadUri("spotify:track:"+track);
+    setMusicButton(true);updateAlbumArt(track,title);
+    $("musicNow").textContent="Selected: "+title+" · Press play when you're ready";
     document.querySelectorAll(".music-choice").forEach(item=>item.classList.toggle("selected",item===button));
   });
 });
+updateAlbumArt("6XDBA3QWX51lDJ0oZbaJJN","Long Live");
 
 $("no").addEventListener("click",()=>show("nope"));
 $("goback").addEventListener("click",()=>show("welcome"));
