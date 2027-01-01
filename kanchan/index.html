@@ -109,7 +109,7 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 .stop-btn{background:#a94c69}
 .camera-status{font:10px/1.5 system-ui,sans-serif;color:#80577f;margin-top:7px}
 .camera-download{display:inline-block;margin-top:8px;color:#80577f;font:700 11px system-ui,sans-serif;text-decoration:underline}
-@media(max-width:560px){.music-layout{grid-template-columns:1fr}.player-side iframe{height:80px;min-height:80px}.camera-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:9px;align-items:center;text-align:left}.camera-heading,.camera-note,.camera-controls,.camera-status,.camera-download{grid-column:1}.selfie-preview,.selfie-playback{grid-column:2;grid-row:1 / span 5;margin:0}.camera-note{margin:4px 0}.camera-controls{justify-content:flex-start}.camera-status{margin-top:4px}}
+@media(max-width:560px){.music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}.player-side iframe{height:150px;min-height:150px}.camera-side{display:flex;flex-direction:column;justify-content:flex-start;padding:7px}.camera-heading{font-size:10px}.camera-note{font-size:9px;line-height:1.35;margin:4px 0}.selfie-preview,.selfie-playback{width:100%;aspect-ratio:4/3}.camera-controls{gap:4px}.camera-btn{padding:7px 7px;font-size:9px}.camera-status{font-size:9px;line-height:1.35}.camera-download{font-size:9px}.music-choices{gap:4px}.music-choice{font-size:9px;padding:6px 8px}}
 
 
 </style>
@@ -199,6 +199,8 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 <section class="content hidden" id="nope">
 <div class="flower">🙈</div><h1>No peeking!</h1><p class="sub">This little surprise is only for Kanchan Di 💗</p><button class="btn back" id="goback">Go back</button>
 </section>
+<section class="content permission-panel hidden" id="permissionGate">
+<div class="flower">📸</div><div class="eyebrow">before the little surprise</div><h1>One tiny permission…</h1><p class="sub">Kanchan, would you like to turn on your camera and microphone for an optional reaction keepsake? Your camera will only turn on after you allow the browser permission. Nothing is recorded until you tap Record, and nothing is uploaded.</p><div class="buttons"><button class="btn yes" id="allowAndContinue" type="button">Allow & continue</button><button class="btn no" id="declineCamera" type="button">Not now</button></div><div class="error" id="permissionError" aria-live="polite"></div></section>
 <section class="content quiz-panel hidden" id="quiz">
 <div class="fairy-quiz" aria-hidden="true"><svg viewBox="0 0 120 160" role="img" aria-label="A tiny elegant fairy in a pink dress">
 <defs>
@@ -357,7 +359,7 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 
 <script>
 const $=id=>document.getElementById(id);
-const sections=["welcome","nope","quiz","letter"];
+const sections=["welcome","nope","permissionGate","quiz","letter"];
 function show(id){sections.forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 const questions=[
 {q:"Which Instagram story have you been watching on loop recently?",a:"khala"},
@@ -365,7 +367,9 @@ const questions=[
 {q:"Who's your favourite person?",a:"vanshika"}
 ];
 let chosen;
-$("yes").addEventListener("click",()=>{$("musicDock").classList.add("visible");chosen=questions[Math.floor(Math.random()*questions.length)];$("question").textContent=chosen.q;$("answer").value="";$("error").textContent="";show("quiz");$("answer").focus();});
+$("yes").addEventListener("click",()=>{$("musicDock").classList.add("visible");$("permissionError").textContent="";show("permissionGate");});
+$("declineCamera").addEventListener("click",()=>{stopCameraTracks();show("welcome");});
+$("allowAndContinue").addEventListener("click",async()=>{const button=$("allowAndContinue");button.disabled=true;$("permissionError").textContent="";if(!navigator.mediaDevices?.getUserMedia){$("permissionError").textContent="Camera permission is not supported in this browser. Please open this page in a browser that supports camera access.";button.disabled=false;return;}try{selfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:true});selfiePreview.srcObject=selfieStream;await selfiePreview.play().catch(()=>{});$("enableCamera").classList.add("hidden");$("cameraStatus").textContent="Camera and microphone ready · recording has not started.";$("startSelfieRecording").classList.remove("hidden");$("startSelfieRecording").disabled=false;chosen=questions[Math.floor(Math.random()*questions.length)];$("question").textContent=chosen.q;$("answer").value="";$("error").textContent="";show("quiz");$("answer").focus();}catch(err){$("permissionError").textContent=err.name==="NotAllowedError"?"Permission was not granted, so the question stays locked. You can try again if you change your mind.":"Could not access the camera and microphone. Please check browser permissions and try again.";button.disabled=false;}});
 
 document.querySelectorAll(".music-choice").forEach(button=>{
   button.addEventListener("click",()=>{
@@ -387,6 +391,8 @@ $("answer").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
 
 const selfiePreview=$("selfiePreview"), selfiePlayback=$("selfiePlayback");
 let selfieStream=null,selfieRecorder=null,selfieChunks=[],selfieUrl=null;
+function stopCameraTracks(){if(selfieStream){selfieStream.getTracks().forEach(track=>track.stop());selfieStream=null;}selfiePreview.srcObject=null;}
+function stopCameraAndRecording(){if(selfieRecorder&&selfieRecorder.state!=="inactive"){selfieRecorder.stop();}stopCameraTracks();$("startSelfieRecording").disabled=true;$("startSelfieRecording").classList.add("hidden");$("stopSelfieRecording").classList.add("hidden");}
 $("enableCamera").addEventListener("click",async()=>{
   const button=$("enableCamera");
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("cameraStatus").textContent="This browser does not support camera recording.";return;}
@@ -430,8 +436,12 @@ $("startSelfieRecording").addEventListener("click",()=>{
 });
 $("stopSelfieRecording").addEventListener("click",()=>{
   if(selfieRecorder&&selfieRecorder.state!=="inactive")selfieRecorder.stop();
+  stopCameraTracks();$("startSelfieRecording").disabled=true;$("startSelfieRecording").classList.add("hidden");$("stopSelfieRecording").classList.add("hidden");$("cameraStatus").textContent="Camera and microphone off · recording stopped.";
 });
-window.addEventListener("pagehide",()=>{selfieStream?.getTracks().forEach(track=>track.stop());if(selfieUrl)URL.revokeObjectURL(selfieUrl);});
+function leavePageCleanup(){stopCameraAndRecording();}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)leavePageCleanup();});
+window.addEventListener("pagehide",leavePageCleanup);
+window.addEventListener("beforeunload",leavePageCleanup);
 </script>
 </body>
 </html>
