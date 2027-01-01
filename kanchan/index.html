@@ -96,8 +96,8 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 
 /* Side-by-side soundtrack and optional selfie recorder */
 .music-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;align-items:stretch}
-.player-side{min-width:0;display:flex;align-items:center}
-.player-side iframe{height:152px;min-height:152px}
+.player-side{min-width:0;display:flex;align-items:flex-start;justify-content:center}
+.player-side iframe{height:352px;min-height:352px;width:100%;border:0;border-radius:14px;overflow:hidden}
 .camera-side{min-width:0;padding:10px;border:1px solid #e8c8df;border-radius:14px;background:#fff9f5;text-align:center}
 .camera-heading{font:700 12px/1.4 system-ui,sans-serif;color:#704879}
 .camera-note{font:11px/1.45 system-ui,sans-serif;color:#806584;margin:5px 0 8px}
@@ -109,7 +109,7 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 .stop-btn{background:#a94c69}
 .camera-status{font:10px/1.5 system-ui,sans-serif;color:#80577f;margin-top:7px}
 .camera-download{display:inline-block;margin-top:8px;color:#80577f;font:700 11px system-ui,sans-serif;text-decoration:underline}
-@media(max-width:560px){.music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}.player-side iframe{height:150px;min-height:150px}.camera-side{display:flex;flex-direction:column;justify-content:flex-start;padding:7px}.camera-heading{font-size:10px}.camera-note{font-size:9px;line-height:1.35;margin:4px 0}.selfie-preview,.selfie-playback{width:100%;aspect-ratio:4/3}.camera-controls{gap:4px}.camera-btn{padding:7px 7px;font-size:9px}.camera-status{font-size:9px;line-height:1.35}.camera-download{font-size:9px}.music-choices{gap:4px}.music-choice{font-size:9px;padding:6px 8px}}
+@media(max-width:560px){.music-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}.player-side iframe{height:352px;min-height:352px}.camera-side{display:flex;flex-direction:column;justify-content:flex-start;padding:7px}.camera-heading{font-size:10px}.camera-note{font-size:9px;line-height:1.35;margin:4px 0}.selfie-preview,.selfie-playback{width:100%;aspect-ratio:4/3}.camera-controls{gap:4px}.camera-btn{padding:7px 7px;font-size:9px}.camera-status{font-size:9px;line-height:1.35}.camera-download{font-size:9px}.music-choices{gap:4px}.music-choice{font-size:9px;padding:6px 8px}}
 
 
 </style>
@@ -415,7 +415,7 @@ $("startSelfieRecording").addEventListener("click",()=>{
   try{
     const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":(MediaRecorder.isTypeSupported("video/webm")?"video/webm":"");
     selfieRecorder=new MediaRecorder(selfieStream,mime?{mimeType:mime}:{});
-    autoSaveRequested=false;
+    autoSaveRequested=true;
     selfieChunks=[];
     selfieRecorder.ondataavailable=e=>{if(e.data?.size)selfieChunks.push(e.data);};
     selfieRecorder.onstop=()=>{
@@ -426,14 +426,10 @@ $("startSelfieRecording").addEventListener("click",()=>{
       const saveLink=$("downloadSelfie");
       saveLink.href=selfieUrl;saveLink.download="kanchan-reaction-"+new Date().toISOString().replace(/[:.]/g,"-")+".webm";
       saveLink.classList.remove("hidden");
-      if(autoSaveRequested){
-        const autoDownload=document.createElement("a");
-        autoDownload.href=selfieUrl;autoDownload.download=saveLink.download;
-        document.body.appendChild(autoDownload);autoDownload.click();autoDownload.remove();
-        $("cameraStatus").textContent="Saved automatically to your device Downloads. If your browser blocks it, tap Save reaction video below. It is not uploaded.";
-      }else{
-        $("cameraStatus").textContent="Recording stopped because the page was left. If this page is still open, use Save reaction video below.";
-      }
+      const autoDownload=document.createElement("a");
+      autoDownload.href=selfieUrl;autoDownload.download=saveLink.download;
+      document.body.appendChild(autoDownload);autoDownload.click();autoDownload.remove();
+      $("cameraStatus").textContent="Automatic save requested for your device Downloads. If your browser blocks it, tap Save reaction video below. The video is not uploaded.";
       autoSaveRequested=false;
       $("stopSelfieRecording").classList.add("hidden");
       $("startSelfieRecording").classList.remove("hidden");
