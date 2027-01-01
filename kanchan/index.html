@@ -94,6 +94,24 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 .record-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.record-dot{animation:none}}
 
+/* Side-by-side soundtrack and optional selfie recorder */
+.music-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;align-items:stretch}
+.player-side{min-width:0;display:flex;align-items:center}
+.player-side iframe{height:152px;min-height:152px}
+.camera-side{min-width:0;padding:10px;border:1px solid #e8c8df;border-radius:14px;background:#fff9f5;text-align:center}
+.camera-heading{font:700 12px/1.4 system-ui,sans-serif;color:#704879}
+.camera-note{font:11px/1.45 system-ui,sans-serif;color:#806584;margin:5px 0 8px}
+.selfie-preview,.selfie-playback{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#241b35;transform:scaleX(-1)}
+.selfie-playback{transform:none;margin-top:8px}
+.camera-controls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.camera-btn{border:0;border-radius:999px;padding:8px 10px;background:linear-gradient(120deg,#d66eaa,#9b70bd);color:white;font:700 11px system-ui,sans-serif;cursor:pointer}
+.camera-btn:disabled{opacity:.45;cursor:not-allowed}
+.stop-btn{background:#a94c69}
+.camera-status{font:10px/1.5 system-ui,sans-serif;color:#80577f;margin-top:7px}
+.camera-download{display:inline-block;margin-top:8px;color:#80577f;font:700 11px system-ui,sans-serif;text-decoration:underline}
+@media(max-width:560px){.music-layout{grid-template-columns:1fr}.player-side iframe{height:80px;min-height:80px}.camera-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:9px;align-items:center;text-align:left}.camera-heading,.camera-note,.camera-controls,.camera-status,.camera-download{grid-column:1}.selfie-preview,.selfie-playback{grid-column:2;grid-row:1 / span 5;margin:0}.camera-note{margin:4px 0}.camera-controls{justify-content:flex-start}.camera-status{margin-top:4px}}
+
+
 </style>
 </head>
 <body>
@@ -108,7 +126,24 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
     <button class="music-choice" type="button" data-track="6Eu31gddWw0gOGO506pJYA" data-title="Fearless">🌷 Fearless</button>
   </div>
   <div class="music-now" id="musicNow">Selected: Long Live · Tap play below when you're ready</div>
-  <iframe id="musicPlayer" title="Long Live by Taylor Swift on Spotify" src="https://open.spotify.com/embed/track/6XDBA3QWX51lDJ0oZbaJJN?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  <div class="music-layout">
+    <div class="player-side">
+      <iframe id="musicPlayer" title="Long Live by Taylor Swift on Spotify" src="https://open.spotify.com/embed/track/6XDBA3QWX51lDJ0oZbaJJN?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <section class="camera-side" aria-label="Optional selfie reaction recorder">
+      <div class="camera-heading">A little reaction keepsake 📸</div>
+      <p class="camera-note">Only if you want to. Your camera stays off until you choose to enable it.</p>
+      <video id="selfiePreview" class="selfie-preview" autoplay muted playsinline></video>
+      <div class="camera-controls">
+        <button class="camera-btn" id="enableCamera" type="button">Enable selfie camera</button>
+        <button class="camera-btn record-btn hidden" id="startSelfieRecording" type="button" disabled>● Record</button>
+        <button class="camera-btn stop-btn hidden" id="stopSelfieRecording" type="button">Stop</button>
+      </div>
+      <div class="camera-status" id="cameraStatus" aria-live="polite">Camera off · nothing is being recorded</div>
+      <video id="selfiePlayback" class="selfie-playback hidden" controls playsinline></video>
+      <a id="downloadSelfie" class="camera-download hidden" download="kanchan-reaction.webm">Save reaction video</a>
+    </section>
+  </div>
 </div>
 <main class="card">
 <section class="content welcome-panel" id="welcome">
@@ -320,35 +355,6 @@ h1{color:#673d73;text-shadow:0 2px 0 #fff1e7}
 <p class="signature">Keep blooming, keep being you. 🌷</p>
 <div class="sprinkle" style="margin-top:24px">♡ ✧ ♡</div>
 
-<div class="record-invite" id="recordInvite">
-  <div class="flower">🎞️</div>
-  <h1 style="font-size:25px">One last little memory?</h1>
-  <p>Would you like to record your reaction to this surprise? It's completely your choice.</p>
-  <div class="buttons">
-    <button class="btn yes" id="showRecordConsent" type="button">Yes, I'd like to</button>
-    <button class="btn no" id="skipRecording" type="button">No, thank you</button>
-  </div>
-</div>
-<div class="record-panel hidden" id="recordConsent">
-  <h1 style="font-size:24px">May we capture this moment? 💗</h1>
-  <p>If you choose yes, this page will ask for camera and microphone permission. Recording starts only after you allow access and press Start. The video stays on this device; it is not uploaded or shared by this page. You can stop or discard it anytime.</p>
-  <div class="buttons">
-    <button class="btn yes" id="startRecording" type="button">I agree — start recording</button>
-    <button class="btn no" id="cancelConsent" type="button">No, go back</button>
-  </div>
-  <div class="record-status" id="recordStatus" aria-live="polite"></div>
-  <video id="reactionPreview" class="hidden" controls playsinline></video>
-  <div class="record-actions hidden" id="recordActions">
-    <button class="btn yes" id="stopRecording" type="button">Stop recording</button>
-    <a class="btn yes hidden" id="saveRecording" download="kanchan-reaction.webm" style="text-decoration:none">Save my video</a>
-    <button class="btn no hidden" id="discardRecording" type="button">Discard video</button>
-  </div>
-</div>
-
-</section>
-</main>
-<div class="footer">made with lots of love, just for Kanchan 💌</div>
-</div>
 <script>
 const $=id=>document.getElementById(id);
 const sections=["welcome","nope","quiz","letter"];
@@ -379,42 +385,53 @@ function unlock(){if($("answer").value.trim().toLowerCase()===chosen.a){show("le
 $("submit").addEventListener("click",unlock);
 $("answer").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
 
-const invite=$("recordInvite"), consent=$("recordConsent"), preview=$("reactionPreview");
-let reactionStream=null,reactionRecorder=null,reactionChunks=[],reactionUrl=null;
-$("showRecordConsent").addEventListener("click",()=>{invite.classList.add("hidden");consent.classList.remove("hidden");$("recordStatus").textContent="No recording has started.";});
-$("skipRecording").addEventListener("click",()=>{invite.innerHTML='<p>Of course! Enjoy your little surprise. 💗</p>';});
-$("cancelConsent").addEventListener("click",()=>{consent.classList.add("hidden");invite.classList.remove("hidden");});
-$("startRecording").addEventListener("click",async()=>{
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("recordStatus").textContent="Sorry, recording isn't supported by this browser. You can still enjoy the letter.";return;}
-  $("startRecording").disabled=true;
+const selfiePreview=$("selfiePreview"), selfiePlayback=$("selfiePlayback");
+let selfieStream=null,selfieRecorder=null,selfieChunks=[],selfieUrl=null;
+$("enableCamera").addEventListener("click",async()=>{
+  const button=$("enableCamera");
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("cameraStatus").textContent="This browser does not support camera recording.";return;}
+  button.disabled=true;
   try{
-    reactionStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-    const options=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?{mimeType:"video/webm;codecs=vp9,opus"}:{mimeType:"video/webm"};
-    reactionRecorder=new MediaRecorder(reactionStream,options);reactionChunks=[];
-    reactionRecorder.ondataavailable=e=>{if(e.data&&e.data.size)reactionChunks.push(e.data);};
-    reactionRecorder.onstop=()=>{
-      reactionStream?.getTracks().forEach(t=>t.stop());reactionStream=null;
-      const blob=new Blob(reactionChunks,{type:reactionRecorder.mimeType||"video/webm"});
-      if(reactionUrl)URL.revokeObjectURL(reactionUrl);
-      reactionUrl=URL.createObjectURL(blob);preview.src=reactionUrl;preview.classList.remove("hidden");
-      $("saveRecording").href=reactionUrl;$("saveRecording").classList.remove("hidden");
-      $("discardRecording").classList.remove("hidden");$("stopRecording").classList.add("hidden");
-      $("recordStatus").textContent="Recording stopped. Preview it, then save or discard it. Nothing was uploaded.";
-    };
-    preview.srcObject=reactionStream;preview.classList.remove("hidden");await preview.play().catch(()=>{});
-    reactionRecorder.start();$("recordStatus").innerHTML='<span class="record-dot"></span>Recording… camera and microphone are active.';
-    $("recordActions").classList.remove("hidden");$("stopRecording").classList.remove("hidden");
+    selfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:true});
+    selfiePreview.srcObject=selfieStream;
+    await selfiePreview.play().catch(()=>{});
+    $("cameraStatus").textContent="Selfie camera ready · recording has not started.";
+    $("startSelfieRecording").classList.remove("hidden");
+    $("startSelfieRecording").disabled=false;
+    button.textContent="Camera enabled";
   }catch(err){
-    $("recordStatus").textContent=err.name==="NotAllowedError"?"Camera/microphone permission wasn't granted. Nothing was recorded.": "Couldn't start recording on this device. Nothing was recorded.";
-    reactionStream?.getTracks().forEach(t=>t.stop());reactionStream=null;
-  }finally{$("startRecording").disabled=false;}
+    $("cameraStatus").textContent=err.name==="NotAllowedError"?"Camera/microphone permission was not granted.":"Couldn't access the selfie camera on this device.";
+    button.disabled=false;
+  }
 });
-$("stopRecording").addEventListener("click",()=>{if(reactionRecorder&&reactionRecorder.state!=="inactive")reactionRecorder.stop();});
-$("discardRecording").addEventListener("click",()=>{
-  if(reactionUrl)URL.revokeObjectURL(reactionUrl);reactionUrl=null;preview.pause();preview.removeAttribute("src");preview.srcObject=null;preview.classList.add("hidden");
-  $("saveRecording").classList.add("hidden");$("discardRecording").classList.add("hidden");$("recordStatus").textContent="Video discarded from this page.";
+$("startSelfieRecording").addEventListener("click",()=>{
+  if(!selfieStream||!window.MediaRecorder)return;
+  try{
+    const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":(MediaRecorder.isTypeSupported("video/webm")?"video/webm":"");
+    selfieRecorder=new MediaRecorder(selfieStream,mime?{mimeType:mime}:{});
+    selfieChunks=[];
+    selfieRecorder.ondataavailable=e=>{if(e.data?.size)selfieChunks.push(e.data);};
+    selfieRecorder.onstop=()=>{
+      const blob=new Blob(selfieChunks,{type:selfieRecorder.mimeType||"video/webm"});
+      if(selfieUrl)URL.revokeObjectURL(selfieUrl);
+      selfieUrl=URL.createObjectURL(blob);
+      selfiePlayback.src=selfieUrl;selfiePlayback.classList.remove("hidden");
+      $("downloadSelfie").href=selfieUrl;$("downloadSelfie").classList.remove("hidden");
+      $("cameraStatus").textContent="Recording stopped · preview or save your video. It has not been uploaded.";
+      $("stopSelfieRecording").classList.add("hidden");
+      $("startSelfieRecording").classList.remove("hidden");
+      // Keep the preview stream live so she can record another take if she wishes.
+    };
+    selfieRecorder.start();
+    $("cameraStatus").innerHTML='<span class="record-dot"></span> Recording · camera and microphone are active';
+    $("startSelfieRecording").classList.add("hidden");
+    $("stopSelfieRecording").classList.remove("hidden");
+  }catch(err){$("cameraStatus").textContent="Recording couldn't start on this device.";}
 });
-
+$("stopSelfieRecording").addEventListener("click",()=>{
+  if(selfieRecorder&&selfieRecorder.state!=="inactive")selfieRecorder.stop();
+});
+window.addEventListener("pagehide",()=>{selfieStream?.getTracks().forEach(track=>track.stop());if(selfieUrl)URL.revokeObjectURL(selfieUrl);});
 </script>
 </body>
 </html>
